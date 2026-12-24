@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MikeCraft Lite — воксельная песочница для слабых ПК</title>
+<meta name="description" content="Простая 3D воксельная песочница от Baunti Studios: стройте, гуляйте и выживайте даже на старом ноутбуке.">
+<style>
+:root{--bg:#0f1217;--card:#171c24;--line:#273040;--text:#e8edf4;--mute:#9aa6b8;--green:#4ade80;--green2:#22c55e;--sky:#38bdf8;--mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;color-scheme:dark}
+body{background:var(--bg);color:var(--text);font:16px/1.65 system-ui,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:#0f1217f2;border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:22px;min-height:64px}
+.logo{margin-right:auto;font:800 16px var(--mono);color:var(--text);text-decoration:none}
+.link{color:var(--mute);text-decoration:none;font-size:14px}
+.link:hover{color:var(--sky)}
+.btn{display:inline-block;cursor:pointer;font:700 15px var(--mono);text-decoration:none;text-align:center;color:var(--text);background:#222a36;border:1px solid #3a465b;border-radius:6px;padding:13px 22px;box-shadow:0 4px 0 #07090c;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #07090c;filter:brightness(1.12)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 #07090c}
+.go{background:var(--green2);border-color:var(--green);color:#052e12;box-shadow:0 4px 0 #11702f}
+.go:hover{box-shadow:0 6px 0 #11702f}
+.small{padding:6px 14px;font-size:13px}
+:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.hero{position:relative;overflow:hidden;text-align:center;border-bottom:1px solid var(--line)}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-top:88px;padding-bottom:48px}
+h1{font:900 clamp(34px,8.5vw,84px)/1.05 var(--mono);text-shadow:0 4px 0 #166534,0 8px 0 #07090c}
+.lead{max-width:36em;margin:28px auto 0;font-size:clamp(17px,2.4vw,20px);color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:30px}
+#land{position:relative;display:block;width:100%;height:120px}
+section{padding-top:80px}
+h2{font:800 clamp(22px,4vw,32px)/1.25 var(--mono);margin-bottom:20px}
+.story{max-width:40em;color:var(--mute);margin-bottom:28px}
+.story p+p{margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.feature{grid-column:span 2;padding:22px;border-top:4px solid var(--c,var(--green));transition:transform .15s}
+.feature:hover{transform:translateY(-4px)}
+.wide{grid-column:span 3}
+h3{font:700 17px var(--mono);margin-bottom:8px}
+.feature p,li span{color:var(--mute)}
+.download{padding:36px 24px;text-align:center;border-color:#1f6b3b}
+.download>p{color:var(--mute)}
+ol{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;list-style-position:inside}
+ol li{padding:18px 20px}
+ol span{display:block}
+code{font:13px var(--mono);color:var(--sky);overflow-wrap:anywhere}
+details{margin-bottom:12px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 20px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 20px/1.2 var(--mono);color:var(--green)}
+details[open] summary::after{content:"−"}
+details[open]{border-color:var(--green2)}
+details p{padding:0 20px 18px;color:var(--mute)}
+footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:var(--sky)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--card);border:1px solid var(--green);border-radius:6px;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
+@media(max-width:720px){
+  nav .link{display:none}
+  .feature,.wide{grid-column:span 6}
+  ol{grid-template-columns:1fr}
+  .actions .btn{width:100%}
+  .hero .wrap{padding-top:56px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Главное меню">
+    <a class="logo" href="#top">MikeCraft Lite</a>
+    <a class="link" href="#about">В чём смысл</a>
+    <a class="link" href="#features">Фишки</a>
+    <a class="link" href="#download">Скачать</a>
+    <a class="link" href="#faq">Вопросы</a>
+    <a class="btn go small" href="#download">Скачать</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h1>MikeCraft Lite</h1>
+      <p class="lead">Простая воксельная песочница для слабого ПК и старого ноутбука. Скачал, зашёл и сразу строишь или гуляешь, без многогигабайтных загрузок и битвы с лагами.</p>
+      <div class="actions">
+        <a class="btn go" href="#download">Скачать игру</a>
+        <a class="btn" href="#about">В чём прикол</a>
+      </div>
+    </div>
+    <svg id="land" preserveAspectRatio="xMidYMax slice" viewBox="0 0 960 120" aria-hidden="true"></svg>
+  </div>
+
+  <section class="wrap" id="about">
+    <h2>Блоки без тяжести</h2>
+    <div class="story">
+      <p>Иногда хочется того самого: рубленые деревья, животные на лужайке и свой домик из блоков. А тяжёлая песочница греет ноутбук, долго грузится или вовсе не запускается.</p>
+      <p>MikeCraft Lite оставляет главное. Это лёгкая игра, в которую можно зайти на полчаса, построить что-нибудь своё и вернуться к этому позже.</p>
+    </div>
+    <div class="grid" id="features">
+      <article class="card feature wide"><h3>Миры по сиду</h3><p>Введите сид, и по нему появится мир. Хотите другой пейзаж — возьмите новый.</p></article>
+      <article class="card feature wide" style="--c:var(--sky)"><h3>Сохранение</h3><p>Миры сохраняются, их список всегда под рукой.</p></article>
+      <article class="card feature" style="--c:#fbbf24"><h3>Два режима</h3><p>Выживание и Креатив. Переключаются клавишей T.</p></article>
+      <article class="card feature" style="--c:#f9a8d4"><h3>3D-животные</h3><p>Свиньи, овцы и коровы ходят по миру и реагируют на удары.</p></article>
+      <article class="card feature"><h3>Быстрый старт</h3><p>Распаковал, запустил, создал мир — и ты в игре.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap" id="download">
+    <h2>Скачать</h2>
+    <div class="card download">
+      <h3>MikeCraft Lite</h3>
+      <p>Для запуска нужна установленная Java.</p>
+      <div class="actions">
+        <!-- ССЫЛКА ДЛЯ WINDOWS: замените # в href -->
+        <a class="btn go file" href="#">Скачать для Windows</a>
+        <!-- ССЫЛКА НА АРХИВ .zip: замените # в href -->
+        <a class="btn file" href="#">Скачать архив (.zip)</a>
+        <button class="btn" id="copy" type="button">Скопировать команду запуска</button>
+      </div>
+      <p style="margin-top:20px"><code id="cmd">java -jar mikecraft.jar</code></p>
+    </div>
+    <ol>
+      <li class="card"><b>Скачать</b><span>Возьмите сборку для Windows или архив.</span></li>
+      <li class="card"><b>Распаковать</b><span>Положите файлы из архива в отдельную папку.</span></li>
+      <li class="card"><b>Запустить</b><span>Выполните команду запуска в этой папке.</span></li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="faq">
+    <h2>Вопросы</h2>
+    <details class="card"><summary>Про что вообще эта игра?</summary><p>Это 3D-песочница из блоков: исследуете мир, строите, встречаете животных. Играть можно в выживании или в креативе.</p></details>
+    <details class="card"><summary>В чём прикол ставить её на слабый ПК?</summary><p>Игра задумана лёгкой. Старый ноутбук снова годится для того, чтобы спокойно построить дом или прогуляться по новому миру.</p></details>
+    <details class="card"><summary>Нужен ли мощный процессор или видеокарта?</summary><p>Нет, игра рассчитана на скромное железо. Плавность всё же зависит от конкретного компьютера, так что проще всего попробовать.</p></details>
+    <details class="card"><summary>Сохраняются ли миры и постройки?</summary><p>Да, миры сохраняются, и к ним можно вернуться через список миров.</p></details>
+    <details class="card"><summary>Можно ли играть в креативе и выживании?</summary><p>Да, оба режима есть. Переключение — клавишей T.</p></details>
+    <details class="card"><summary>Как её установить и не запутаться?</summary><p>Скачайте архив, распакуйте в отдельную папку, откройте в ней командную строку и выполните команду запуска. Если команда java не найдена, сначала установите Java.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Baunti Studios</span>
+    <!-- РЕПОЗИТОРИЙ: замените # на адрес GitHub -->
+    <a href="#">Репозиторий на GitHub</a>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let timer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+}
+// Пока у кнопки стоит #, показываем подсказку
+document.querySelectorAll(".file").forEach(a => a.addEventListener("click", e => {
+  if (a.getAttribute("href") === "#") { e.preventDefault(); toast("Ссылка на скачивание скоро появится"); }
+}));
+$("copy").onclick = () => {
+  const text = $("cmd").textContent;
+  const fallback = () => {
+    const t = document.createElement("textarea");
+    t.value = text; document.body.appendChild(t); t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    toast(ok ? "Скопировано!" : "Выделите команду и скопируйте вручную");
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast("Скопировано!"), fallback) : fallback();
+};
+
+// Блочный пейзаж: холмы и деревья
+const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+let land = "";
+for (let i = 0; i < 40; i++) {
+  const x = i * 24, y = 72 + Math.round(Math.sin(i / 4) * 1.4) * 16;
+  land += box(x, y, 24, 120 - y, "#2b2a2a") + box(x, y, 24, 10, "#22c55e");
+  if (i % 9 === 3) land += box(x + 8, y - 28, 8, 28, "#7c5a3a") + box(x - 8, y - 52, 40, 28, "#15803d");
+}
+$("land").innerHTML = land;
+
+// Плавающие квадратики: ~30 кадров/с, пауза вне экрана
+const canvas = $("sky"), ctx = canvas.getContext("2d");
+let cubes = [], visible = true, last = 0;
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  cubes.forEach(q => { ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.s, q.s); });
+}
+function resize() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  cubes = Array.from({ length: canvas.width < 700 ? 16 : 32 }, () => ({
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+    s: 4 + Math.random() * 10, v: .2 + Math.random() * .5,
+    c: Math.random() < .5 ? "#4ade8040" : "#38bdf840"
+  }));
+  draw();
+}
+function tick(t) {
+  requestAnimationFrame(tick);
+  if (!visible || t - last < 33) return;
+  last = t;
+  cubes.forEach(q => { q.y -= q.v; if (q.y < -q.s) q.y = canvas.height; });
+  draw();
+}
+addEventListener("resize", resize);
+resize();
+if ("IntersectionObserver" in window) new IntersectionObserver(e => visible = e[0].isIntersecting).observe(canvas);
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
+</script>
+</body>
+</html>
