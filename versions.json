@@ -1,0 +1,14 @@
+{
+  "latest": "0.1.0",
+  "java": {
+    "version": 21,
+    "zip_url": "https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/download/runtime-jdk21/jdk21-win64.zip"
+  },
+  "versions": [
+    {
+      "version": "0.1.0",
+      "file": "mikecraft-lite.jar",
+      "url": "https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/download/v0.1.0/mikecraft-lite.jar"
+    }
+  ]
+}
