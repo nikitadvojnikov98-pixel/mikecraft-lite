@@ -59,7 +59,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{color:var(--sky)}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--card);border:1px solid var(--green);border-radius:6px;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.show{opacity:1}
+dialog{margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;padding:28px 22px;text-align:center;color:var(--text);background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:6px}
+dialog::backdrop{background:#05070ad9}
+dialog[open]{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.picks .btn{padding:24px 12px;font-size:17px}
+.picks small{display:block;margin-top:6px;font-weight:400;color:var(--mute)}
+.picks .btn:hover{border-color:var(--green)}
+.skip{background:none;border:0;color:var(--mute);cursor:pointer;font:14px var(--mono);text-decoration:underline}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.tabs .btn[aria-selected="true"]{border-color:var(--green);color:var(--green);background:#14261c}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 @media(max-width:720px){
+  .picks,.tabs{grid-template-columns:1fr}
   nav .link{display:none}
   .feature,.wide{grid-column:span 6}
   ol{grid-template-columns:1fr}
@@ -77,7 +91,7 @@ footer a{color:var(--sky)}
     <a class="link" href="#features">Фишки</a>
     <a class="link" href="#download">Скачать</a>
     <a class="link" href="#faq">Вопросы</a>
-    <a class="btn go small" href="#download">Скачать</a>
+    <a class="btn go small" href="#download" data-pick>Скачать</a>
   </nav>
 </header>
 
@@ -88,7 +102,7 @@ footer a{color:var(--sky)}
       <h1>MikeCraft Lite</h1>
       <p class="lead">Простая воксельная песочница для слабого ПК и старого ноутбука. Скачал, зашёл и сразу строишь или гуляешь, без многогигабайтных загрузок и битвы с лагами.</p>
       <div class="actions">
-        <a class="btn go" href="#download">Скачать игру</a>
+        <a class="btn go" href="#download" data-pick>Скачать игру</a>
         <a class="btn" href="#about">В чём прикол</a>
       </div>
     </div>
@@ -104,33 +118,52 @@ footer a{color:var(--sky)}
     <div class="grid" id="features">
       <article class="card feature wide"><h3>Миры по сиду</h3><p>Введите сид, и по нему появится мир. Хотите другой пейзаж — возьмите новый.</p></article>
       <article class="card feature wide" style="--c:var(--sky)"><h3>Сохранение</h3><p>Миры сохраняются, их список всегда под рукой.</p></article>
-      <article class="card feature" style="--c:#fbbf24"><h3>Два режима</h3><p>Выживание и Креатив. Переключаются клавишей T.</p></article>
+      <article class="card feature" style="--c:#fbbf24"><h3>Два режима</h3><p>Выживание и Креатив. На ПК переключаются клавишей T.</p></article>
       <article class="card feature" style="--c:#f9a8d4"><h3>3D-животные</h3><p>Свиньи, овцы и коровы ходят по миру и реагируют на удары.</p></article>
-      <article class="card feature"><h3>Быстрый старт</h3><p>Установщик сам скачает лаунчер, создаст ярлык и подготовит папку.</p></article>
+      <article class="card feature"><h3>Быстрый старт</h3><p>Установил, создал мир — и ты в игре.</p></article>
     </div>
   </section>
 
   <section class="wrap" id="download">
     <h2>Скачать</h2>
-    <div class="card download">
-      <h3>MikeCraft Lite</h3>
-      <p>Установщик сам скачает актуальный лаунчер с GitHub Releases. Для самой игры нужна установленная Java.</p>
-      <div class="actions">
-        <a
-          class="btn go file"
-          href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/latest/download/MikeCraftSetup.exe"
-          download
-        >Скачать для Windows (.exe)</a>
-        <a class="btn file" href="#">Скачать архив (.zip)</a>
-        <button class="btn" id="copy" type="button">Скопировать команду запуска</button>
-      </div>
-      <p style="margin-top:20px"><code id="cmd">java -jar mikecraft.jar</code></p>
+    <div class="tabs" role="tablist" aria-label="Платформа">
+      <button class="btn" type="button" role="tab" id="tab-windows" aria-controls="windows" data-tab="windows">Windows (ПК)</button>
+      <button class="btn" type="button" role="tab" id="tab-android" aria-controls="android" data-tab="android">Android (Телефон)</button>
     </div>
-    <ol>
-      <li class="card"><b>Скачать</b><span>Загрузите <code>MikeCraftSetup.exe</code> для Windows.</span></li>
-      <li class="card"><b>Выбрать папку</b><span>Пройдите мастер установки и при необходимости оставьте ярлык.</span></li>
-      <li class="card"><b>Запустить</b><span>Откройте лаунчер, задайте ник и заходите в игру.</span></li>
-    </ol>
+
+    <div id="windows" role="tabpanel" aria-labelledby="tab-windows">
+      <div class="card download">
+        <h3>MikeCraft Lite для Windows</h3>
+        <p>Установщик с лаунчером.</p>
+        <div class="actions">
+          <!-- УСТАНОВЩИК WINDOWS -->
+          <a class="btn go" href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/latest/download/MikeCraftSetup.exe">Скачать MikeCraftSetup.exe</a>
+          <!-- АРХИВ .zip: замените # на ссылку, когда добавите его в релиз -->
+          <a class="btn file" href="#" data-msg="Архив .zip пока не добавлен в релиз">Скачать архив (.zip)</a>
+        </div>
+      </div>
+      <ol>
+        <li class="card"><b>Скачать</b><span>Загрузите MikeCraftSetup.exe.</span></li>
+        <li class="card"><b>Выбрать папку</b><span>Запустите установщик и укажите, куда поставить игру.</span></li>
+        <li class="card"><b>Играть</b><span>Откройте лаунчер и задайте ник.</span></li>
+      </ol>
+    </div>
+
+    <div id="android" role="tabpanel" aria-labelledby="tab-android">
+      <div class="card download">
+        <h3>MikeCraft Lite для Android</h3>
+        <p>Версия для телефонов сейчас в разработке и готовится к релизу.</p>
+        <div class="actions">
+          <!-- APK: замените # на ссылку на файл .apk -->
+          <a class="btn go file" href="#" data-msg="Android-версия скоро выйдет">Скачать APK для Android</a>
+        </div>
+      </div>
+      <ol>
+        <li class="card"><b>Скачать APK</b><span>Загрузите файл на телефон.</span></li>
+        <li class="card"><b>Разрешить установку</b><span>Позвольте установку из этого источника в настройках Android.</span></li>
+        <li class="card"><b>Играть</b><span>Установите приложение и откройте его.</span></li>
+      </ol>
+    </div>
   </section>
 
   <section class="wrap" id="faq">
@@ -139,8 +172,8 @@ footer a{color:var(--sky)}
     <details class="card"><summary>В чём прикол ставить её на слабый ПК?</summary><p>Игра задумана лёгкой. Старый ноутбук снова годится для того, чтобы спокойно построить дом или прогуляться по новому миру.</p></details>
     <details class="card"><summary>Нужен ли мощный процессор или видеокарта?</summary><p>Нет, игра рассчитана на скромное железо. Плавность всё же зависит от конкретного компьютера, так что проще всего попробовать.</p></details>
     <details class="card"><summary>Сохраняются ли миры и постройки?</summary><p>Да, миры сохраняются, и к ним можно вернуться через список миров.</p></details>
-    <details class="card"><summary>Можно ли играть в креативе и выживании?</summary><p>Да, оба режима есть. Переключение — клавишей T.</p></details>
-    <details class="card"><summary>Как её установить и не запутаться?</summary><p>Скачайте MikeCraftSetup.exe, выберите папку установки и запустите лаунчер. Если сам JAR-файл запускается отдельно, убедитесь, что установлена Java.</p></details>
+    <details class="card"><summary>Можно ли играть в креативе и выживании?</summary><p>Да, оба режима есть. На ПК переключение — клавишей T.</p></details>
+    <details class="card"><summary>Как её установить и не запутаться?</summary><p>На Windows скачайте MikeCraftSetup.exe, выберите папку, затем откройте лаунчер и задайте ник. Версия для Android пока готовится; после релиза нужно будет скачать APK, разрешить установку из этого источника и установить игру.</p></details>
   </section>
 </main>
 
@@ -150,6 +183,15 @@ footer a{color:var(--sky)}
     <a href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite">Репозиторий на GitHub</a>
   </div>
 </footer>
+<dialog id="welcome" aria-labelledby="hello">
+  <h3 id="hello">Добро пожаловать в MikeCraft Lite!</h3>
+  <p>На чём будешь играть?</p>
+  <div class="picks">
+    <button class="btn" type="button" data-os="windows">ПК (Windows)<small>Установщик .exe</small></button>
+    <button class="btn" type="button" data-os="android">Телефон (Android)<small>APK, скоро</small></button>
+  </div>
+  <button class="skip" type="button" id="close">Решу позже</button>
+</dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -161,21 +203,39 @@ function toast(text) {
   clearTimeout(timer);
   timer = setTimeout(() => $("toast").classList.remove("show"), 2200);
 }
+// Пока у кнопки стоит #, показываем подсказку из data-msg
 document.querySelectorAll(".file").forEach(a => a.addEventListener("click", e => {
-  if (a.getAttribute("href") === "#") { e.preventDefault(); toast("Архив .zip пока не добавлен в релиз"); }
+  if (a.getAttribute("href") === "#") { e.preventDefault(); toast(a.dataset.msg); }
 }));
-$("copy").onclick = () => {
-  const text = $("cmd").textContent;
-  const fallback = () => {
-    const t = document.createElement("textarea");
-    t.value = text; document.body.appendChild(t); t.select();
-    const ok = document.execCommand("copy");
-    t.remove();
-    toast(ok ? "Скопировано!" : "Выделите команду и скопируйте вручную");
-  };
-  navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast("Скопировано!"), fallback) : fallback();
-};
 
+// Выбор платформы: приветствие, вкладки и память в localStorage
+const KEY = "mikecraft-platform", dialog = $("welcome");
+let goDownload = false;
+function load() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+function show(os, save) {
+  ["windows", "android"].forEach(name => {
+    $(name).hidden = name !== os;
+    $("tab-" + name).setAttribute("aria-selected", name === os);
+  });
+  if (save) { try { localStorage.setItem(KEY, os); } catch (e) {} }
+}
+const saved = load();
+// Без сохранённого выбора открываем вкладку по устройству
+show(saved === "windows" || saved === "android" ? saved : /Android/i.test(navigator.userAgent) ? "android" : "windows");
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => show(b.dataset.tab, true));
+document.querySelectorAll("[data-pick]").forEach(a => a.addEventListener("click", e => {
+  if (!dialog.showModal) return; // старый браузер: просто переход к блоку
+  e.preventDefault(); goDownload = true; dialog.showModal();
+}));
+document.querySelectorAll("[data-os]").forEach(b => b.onclick = () => {
+  show(b.dataset.os, true);
+  dialog.close();
+  if (goDownload) $("download").scrollIntoView();
+});
+$("close").onclick = () => dialog.close();
+if (!saved && dialog.showModal) dialog.showModal();
+
+// Блочный пейзаж: холмы и деревья
 const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 let land = "";
 for (let i = 0; i < 40; i++) {
@@ -185,6 +245,7 @@ for (let i = 0; i < 40; i++) {
 }
 $("land").innerHTML = land;
 
+// Плавающие квадратики: ~30 кадров/с, пауза вне экрана
 const canvas = $("sky"), ctx = canvas.getContext("2d");
 let cubes = [], visible = true, last = 0;
 function draw() {
