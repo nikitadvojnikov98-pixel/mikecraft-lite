@@ -71,10 +71,14 @@ dialog[open]{animation:pop .25s ease-out}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .tabs .btn[aria-selected="true"]{border-color:var(--green);color:var(--green);background:#14261c}
 [hidden]{display:none!important}
+#donate{padding-top:32px;padding-bottom:36px}
+.tg{border-color:var(--sky);color:var(--sky)}
+.tg-card{border-color:#1d5674}
 .donate .actions{align-items:stretch;margin-top:22px}
 .donate .btn{max-width:100%}
 .donate .btn[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:#14261c}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@media(max-width:400px){nav.wrap{gap:10px;padding:0 12px}.logo{font-size:13px}nav .small{padding:6px 10px}}
 @media(max-width:720px){
   .picks,.tabs{grid-template-columns:1fr}
   nav .link{display:none}
@@ -90,16 +94,35 @@ dialog[open]{animation:pop .25s ease-out}
 <header>
   <nav class="wrap" aria-label="Главное меню">
     <a class="logo" href="#top">MikeCraft Lite</a>
+    <a class="link" href="#donate">Донат</a>
     <a class="link" href="#about">В чём смысл</a>
     <a class="link" href="#features">Фишки</a>
     <a class="link" href="#download">Скачать</a>
     <a class="link" href="#faq">Вопросы</a>
-    <a class="link" href="#donate">Донат</a>
+    <a class="btn tg small" href="https://t.me/bauntistudios" target="_blank" rel="noopener noreferrer">Telegram</a>
     <a class="btn go small" href="#download" data-pick>Скачать</a>
   </nav>
 </header>
 
 <main id="top">
+  <section class="wrap" id="donate">
+    <h2>Поддержать автора</h2>
+    <div class="card download donate">
+      <h3>Поддержать автора</h3>
+      <p>Мы в Baunti Studios делаем MikeCraft Lite как инди-проект. Если игра вам по душе, поддержите разработку.</p>
+      <div class="actions" role="group" aria-label="На что поддержать">
+        <button class="btn preset" type="button" aria-pressed="false" data-msg="Кофе принят к сведению: код станет бодрее">☕ На кофе</button>
+        <button class="btn preset" type="button" aria-pressed="false" data-msg="Сервер мысленно говорит спасибо">🖥️ На сервер</button>
+        <button class="btn preset" type="button" aria-pressed="false" data-msg="Свиньи одобряют: блоков будет больше">🧱 На блоки</button>
+      </div>
+      <div class="actions">
+        <a class="btn go" id="support" href="#" target="_blank" rel="noopener noreferrer">Поддержать проект</a>
+        <a class="btn tg" href="https://t.me/bauntistudios" target="_blank" rel="noopener noreferrer">Telegram-канал</a>
+        <button class="btn" type="button" id="copy-link">Скопировать ссылку</button>
+      </div>
+      <p style="margin-top:20px"><code id="donate-url">ссылка скоро появится</code></p>
+    </div>
+  </section>
   <div class="hero">
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="wrap">
@@ -170,6 +193,15 @@ dialog[open]{animation:pop .25s ease-out}
     </div>
   </section>
 
+  <section class="wrap" id="telegram">
+    <h2>Telegram-канал</h2>
+    <div class="card download tg-card">
+      <h3>Baunti Studios в Telegram</h3>
+      <p>Новости сборок, скриншоты и обсуждения игры.</p>
+      <div class="actions"><a class="btn tg" href="https://t.me/bauntistudios" target="_blank" rel="noopener noreferrer">Открыть t.me/bauntistudios</a></div>
+    </div>
+  </section>
+
   <section class="wrap" id="faq">
     <h2>Вопросы</h2>
     <details class="card"><summary>Про что вообще эта игра?</summary><p>Это 3D-песочница из блоков: исследуете мир, строите, встречаете животных. Играть можно в выживании или в креативе.</p></details>
@@ -179,29 +211,12 @@ dialog[open]{animation:pop .25s ease-out}
     <details class="card"><summary>Можно ли играть в креативе и выживании?</summary><p>Да, оба режима есть. На ПК переключение — клавишей T.</p></details>
     <details class="card"><summary>Как её установить и не запутаться?</summary><p>На Windows скачайте MikeCraftSetup.exe, выберите папку, затем откройте лаунчер и задайте ник. Версия для Android пока готовится; после релиза нужно будет скачать APK, разрешить установку из этого источника и установить игру.</p></details>
   </section>
-  <section class="wrap" id="donate">
-    <h2>Поддержать автора</h2>
-    <div class="card download donate">
-      <h3>Поддержать автора</h3>
-      <p>Мы в Baunti Studios делаем MikeCraft Lite как инди-проект. Если игра вам по душе, поддержите разработку.</p>
-      <div class="actions" role="group" aria-label="На что поддержать">
-        <button class="btn preset" type="button" aria-pressed="false" data-msg="Кофе принят к сведению: код станет бодрее">☕ На кофе</button>
-        <button class="btn preset" type="button" aria-pressed="false" data-msg="Сервер мысленно говорит спасибо">🖥️ На сервер</button>
-        <button class="btn preset" type="button" aria-pressed="false" data-msg="Свиньи одобряют: блоков будет больше">🧱 На блоки</button>
-      </div>
-      <div class="actions">
-        <a class="btn go" id="support" href="https://www.donationalerts.com/r/baunti_studios" target="_blank" rel="noopener">Поддержать проект</a>
-        <button class="btn" type="button" id="copy-link">Скопировать ссылку</button>
-      </div>
-      <p style="margin-top:20px"><code id="donate-url">https://www.donationalerts.com/r/baunti_studios</code></p>
-    </div>
-  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <span>© 2026 Baunti Studios</span>
-    <a href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite">Репозиторий на GitHub</a>
+    <a href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub</a>
   </div>
 </footer>
 <dialog id="welcome" aria-labelledby="hello">
@@ -258,8 +273,8 @@ $("close").onclick = () => dialog.close();
 dialog.addEventListener("close", () => { goDownload = false; });
 if (!saved && dialog.showModal) dialog.showModal();
 
-// ДОНАТ
-const DONATE_URL = "https://www.donationalerts.com/r/baunti_studios";
+// ДОНАТ: вставьте вместо # ссылку на Boosty, Ko-fi или DonationAlerts
+const DONATE_URL = "#";
 const noLink = "Ссылка на донат ещё не добавлена";
 if (DONATE_URL !== "#") {
   $("support").href = DONATE_URL;
