@@ -106,7 +106,7 @@ footer a{color:var(--sky)}
       <article class="card feature wide" style="--c:var(--sky)"><h3>Сохранение</h3><p>Миры сохраняются, их список всегда под рукой.</p></article>
       <article class="card feature" style="--c:#fbbf24"><h3>Два режима</h3><p>Выживание и Креатив. Переключаются клавишей T.</p></article>
       <article class="card feature" style="--c:#f9a8d4"><h3>3D-животные</h3><p>Свиньи, овцы и коровы ходят по миру и реагируют на удары.</p></article>
-      <article class="card feature"><h3>Быстрый старт</h3><p>Распаковал, запустил, создал мир — и ты в игре.</p></article>
+      <article class="card feature"><h3>Быстрый старт</h3><p>Установщик сам скачает лаунчер, создаст ярлык и подготовит папку.</p></article>
     </div>
   </section>
 
@@ -114,20 +114,22 @@ footer a{color:var(--sky)}
     <h2>Скачать</h2>
     <div class="card download">
       <h3>MikeCraft Lite</h3>
-      <p>Для запуска нужна установленная Java.</p>
+      <p>Установщик сам скачает актуальный лаунчер с GitHub Releases. Для самой игры нужна установленная Java.</p>
       <div class="actions">
-        <!-- ССЫЛКА ДЛЯ WINDOWS: замените # в href -->
-        <a class="btn go file" href="#">Скачать для Windows</a>
-        <!-- ССЫЛКА НА АРХИВ .zip: замените # в href -->
+        <a
+          class="btn go file"
+          href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/latest/download/MikeCraftSetup.exe"
+          download
+        >Скачать для Windows (.exe)</a>
         <a class="btn file" href="#">Скачать архив (.zip)</a>
         <button class="btn" id="copy" type="button">Скопировать команду запуска</button>
       </div>
       <p style="margin-top:20px"><code id="cmd">java -jar mikecraft.jar</code></p>
     </div>
     <ol>
-      <li class="card"><b>Скачать</b><span>Возьмите сборку для Windows или архив.</span></li>
-      <li class="card"><b>Распаковать</b><span>Положите файлы из архива в отдельную папку.</span></li>
-      <li class="card"><b>Запустить</b><span>Выполните команду запуска в этой папке.</span></li>
+      <li class="card"><b>Скачать</b><span>Загрузите <code>MikeCraftSetup.exe</code> для Windows.</span></li>
+      <li class="card"><b>Выбрать папку</b><span>Пройдите мастер установки и при необходимости оставьте ярлык.</span></li>
+      <li class="card"><b>Запустить</b><span>Откройте лаунчер, задайте ник и заходите в игру.</span></li>
     </ol>
   </section>
 
@@ -138,15 +140,14 @@ footer a{color:var(--sky)}
     <details class="card"><summary>Нужен ли мощный процессор или видеокарта?</summary><p>Нет, игра рассчитана на скромное железо. Плавность всё же зависит от конкретного компьютера, так что проще всего попробовать.</p></details>
     <details class="card"><summary>Сохраняются ли миры и постройки?</summary><p>Да, миры сохраняются, и к ним можно вернуться через список миров.</p></details>
     <details class="card"><summary>Можно ли играть в креативе и выживании?</summary><p>Да, оба режима есть. Переключение — клавишей T.</p></details>
-    <details class="card"><summary>Как её установить и не запутаться?</summary><p>Скачайте архив, распакуйте в отдельную папку, откройте в ней командную строку и выполните команду запуска. Если команда java не найдена, сначала установите Java.</p></details>
+    <details class="card"><summary>Как её установить и не запутаться?</summary><p>Скачайте MikeCraftSetup.exe, выберите папку установки и запустите лаунчер. Если сам JAR-файл запускается отдельно, убедитесь, что установлена Java.</p></details>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
     <span>© 2026 Baunti Studios</span>
-    <!-- РЕПОЗИТОРИЙ: замените # на адрес GitHub -->
-    <a href="#">Репозиторий на GitHub</a>
+    <a href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite">Репозиторий на GitHub</a>
   </div>
 </footer>
 <div id="toast" role="status"></div>
@@ -160,9 +161,8 @@ function toast(text) {
   clearTimeout(timer);
   timer = setTimeout(() => $("toast").classList.remove("show"), 2200);
 }
-// Пока у кнопки стоит #, показываем подсказку
 document.querySelectorAll(".file").forEach(a => a.addEventListener("click", e => {
-  if (a.getAttribute("href") === "#") { e.preventDefault(); toast("Ссылка на скачивание скоро появится"); }
+  if (a.getAttribute("href") === "#") { e.preventDefault(); toast("Архив .zip пока не добавлен в релиз"); }
 }));
 $("copy").onclick = () => {
   const text = $("cmd").textContent;
@@ -176,7 +176,6 @@ $("copy").onclick = () => {
   navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast("Скопировано!"), fallback) : fallback();
 };
 
-// Блочный пейзаж: холмы и деревья
 const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 let land = "";
 for (let i = 0; i < 40; i++) {
@@ -186,7 +185,6 @@ for (let i = 0; i < 40; i++) {
 }
 $("land").innerHTML = land;
 
-// Плавающие квадратики: ~30 кадров/с, пауза вне экрана
 const canvas = $("sky"), ctx = canvas.getContext("2d");
 let cubes = [], visible = true, last = 0;
 function draw() {
