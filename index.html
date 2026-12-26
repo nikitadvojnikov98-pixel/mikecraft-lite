@@ -71,6 +71,9 @@ dialog[open]{animation:pop .25s ease-out}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .tabs .btn[aria-selected="true"]{border-color:var(--green);color:var(--green);background:#14261c}
 [hidden]{display:none!important}
+.donate .actions{align-items:stretch;margin-top:22px}
+.donate .btn{max-width:100%}
+.donate .btn[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:#14261c}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 @media(max-width:720px){
   .picks,.tabs{grid-template-columns:1fr}
@@ -91,6 +94,7 @@ dialog[open]{animation:pop .25s ease-out}
     <a class="link" href="#features">Фишки</a>
     <a class="link" href="#download">Скачать</a>
     <a class="link" href="#faq">Вопросы</a>
+    <a class="link" href="#donate">Донат</a>
     <a class="btn go small" href="#download" data-pick>Скачать</a>
   </nav>
 </header>
@@ -137,7 +141,7 @@ dialog[open]{animation:pop .25s ease-out}
         <p>Установщик с лаунчером.</p>
         <div class="actions">
           <!-- УСТАНОВЩИК WINDOWS -->
-          <a class="btn go" href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/latest/download/MikeCraftSetup.exe">Скачать MikeCraftSetup.exe</a>
+          <a class="btn go" href="https://github.com/nikitadvojnikov98-pixel/mikecraft-lite/releases/latest/download/MikeCraftSetup.exe" download>Скачать MikeCraftSetup.exe</a>
           <!-- АРХИВ .zip: замените # на ссылку, когда добавите его в релиз -->
           <a class="btn file" href="#" data-msg="Архив .zip пока не добавлен в релиз">Скачать архив (.zip)</a>
         </div>
@@ -174,6 +178,23 @@ dialog[open]{animation:pop .25s ease-out}
     <details class="card"><summary>Сохраняются ли миры и постройки?</summary><p>Да, миры сохраняются, и к ним можно вернуться через список миров.</p></details>
     <details class="card"><summary>Можно ли играть в креативе и выживании?</summary><p>Да, оба режима есть. На ПК переключение — клавишей T.</p></details>
     <details class="card"><summary>Как её установить и не запутаться?</summary><p>На Windows скачайте MikeCraftSetup.exe, выберите папку, затем откройте лаунчер и задайте ник. Версия для Android пока готовится; после релиза нужно будет скачать APK, разрешить установку из этого источника и установить игру.</p></details>
+  </section>
+  <section class="wrap" id="donate">
+    <h2>Поддержать автора</h2>
+    <div class="card download donate">
+      <h3>Поддержать автора</h3>
+      <p>Мы в Baunti Studios делаем MikeCraft Lite как инди-проект. Если игра вам по душе, поддержите разработку.</p>
+      <div class="actions" role="group" aria-label="На что поддержать">
+        <button class="btn preset" type="button" aria-pressed="false" data-msg="Кофе принят к сведению: код станет бодрее">☕ На кофе</button>
+        <button class="btn preset" type="button" aria-pressed="false" data-msg="Сервер мысленно говорит спасибо">🖥️ На сервер</button>
+        <button class="btn preset" type="button" aria-pressed="false" data-msg="Свиньи одобряют: блоков будет больше">🧱 На блоки</button>
+      </div>
+      <div class="actions">
+        <a class="btn go" id="support" href="https://www.donationalerts.com/r/baunti_studios" target="_blank" rel="noopener">Поддержать проект</a>
+        <button class="btn" type="button" id="copy-link">Скопировать ссылку</button>
+      </div>
+      <p style="margin-top:20px"><code id="donate-url">https://www.donationalerts.com/r/baunti_studios</code></p>
+    </div>
   </section>
 </main>
 
@@ -233,7 +254,37 @@ document.querySelectorAll("[data-os]").forEach(b => b.onclick = () => {
   if (goDownload) $("download").scrollIntoView();
 });
 $("close").onclick = () => dialog.close();
+// Срабатывает при любом закрытии: кнопка, Escape, выбор платформы
+dialog.addEventListener("close", () => { goDownload = false; });
 if (!saved && dialog.showModal) dialog.showModal();
+
+// ДОНАТ
+const DONATE_URL = "https://www.donationalerts.com/r/baunti_studios";
+const noLink = "Ссылка на донат ещё не добавлена";
+if (DONATE_URL !== "#") {
+  $("support").href = DONATE_URL;
+  $("donate-url").textContent = DONATE_URL;
+}
+$("support").addEventListener("click", e => {
+  if (DONATE_URL === "#") { e.preventDefault(); toast(noLink); }
+});
+const presets = document.querySelectorAll(".preset");
+presets.forEach(b => b.onclick = () => {
+  presets.forEach(p => p.setAttribute("aria-pressed", p === b));
+  toast(b.dataset.msg);
+});
+$("copy-link").onclick = () => {
+  if (DONATE_URL === "#") return toast(noLink);
+  const done = () => toast("Ссылка скопирована!");
+  const fallback = () => {
+    const t = document.createElement("textarea");
+    t.value = DONATE_URL; document.body.appendChild(t); t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    ok ? done() : toast("Выделите ссылку и скопируйте вручную");
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(DONATE_URL).then(done, fallback) : fallback();
+};
 
 // Блочный пейзаж: холмы и деревья
 const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
